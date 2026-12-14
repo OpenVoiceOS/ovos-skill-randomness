@@ -1,11 +1,20 @@
 """A skill for all kinds of chance - make a choice, roll a die, flip a coin, etc."""
+from fractions import Fraction
 from os.path import dirname
 from random import choice, randint
 
 from ovos_bus_client.message import Message
-from ovos_number_parser import extract_number
+from numtag import Kind, tag_numbers
 from ovos_workshop.decorators import intent_handler
 from ovos_workshop.skills import OVOSSkill
+
+
+def first_int(text, lang: str, default: int) -> int:
+    """The first cardinal number in ``text`` as an int, else ``default``."""
+    for mention in tag_numbers(text or "", lang):
+        if mention.kind is not Kind.ORDINAL:
+            return int(Fraction(mention.value)) or default
+    return default
 
 
 class RandomnessSkill(OVOSSkill):
@@ -72,7 +81,7 @@ class RandomnessSkill(OVOSSkill):
     @intent_handler("roll_single_die.intent")
     def handle_roll_single_die(self, message: Message):
         """Roll a single die."""
-        faces = int(extract_number(message.data.get("faces", "6"), lang=self.lang) or 6)
+        faces = first_int(message.data.get("faces", "6"), self.lang, 6)
         self.play_audio(f"{dirname(__file__)}/die-roll.wav")
         self.log.debug(f"Rolling a die with {faces} faces")
         result = randint(1, faces)
@@ -84,8 +93,8 @@ class RandomnessSkill(OVOSSkill):
     @intent_handler("roll_multiple_dice.intent")
     def handle_roll_multiple_dice(self, message: Message):
         """Roll multiple dice."""
-        number = int(extract_number(message.data.get("number"), lang=self.lang) or 1)
-        faces = int(extract_number(message.data.get("faces", "6"), lang=self.lang) or 6)
+        number = first_int(message.data.get("number"), self.lang, 1)
+        faces = first_int(message.data.get("faces", "6"), self.lang, 6)
         self.play_audio(f"{dirname(__file__)}/die-roll.wav")
         if number > self.die_limit:
             self.speak_dialog("over_dice_limit", data={"number": self.die_limit})
