@@ -3,7 +3,7 @@ from os.path import dirname
 from random import choice, randint
 
 from ovos_bus_client.message import Message
-from ovos_number_parser import extract_number
+from ovos_number_parser import extract_number  # TODO numtag NumberMention.number
 from ovos_workshop.decorators import intent_handler
 from ovos_workshop.skills import OVOSSkill
 
