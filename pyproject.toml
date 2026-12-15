@@ -14,7 +14,7 @@ requires-python = ">=3.10"
 dependencies = [
     "ovos-utils",
     "ovos-workshop",
-    "ovos-number-parser>=17.0.0a1",
+    "ovos-number-parser>=24.1.0a1",
 ]
 
 [project.optional-dependencies]
